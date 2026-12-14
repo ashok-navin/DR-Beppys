@@ -49,7 +49,7 @@ const DEFAULT_DATA: EverydayNeedsData = {
       "subtitle": "Traditional herbal care",
       "image": "atelier:8-herbs-thailam",
       "iconName": "droplet",
-      "href": "/category/8-herbs-thailam"
+      "href": "/category/herbal-products"
     },
     {
       "id": "need_4",
@@ -57,7 +57,7 @@ const DEFAULT_DATA: EverydayNeedsData = {
       "subtitle": "Sacred home rituals & aromatics",
       "image": "atelier:home-incense-needs",
       "iconName": "flame",
-      "href": "/category/home-incense-needs"
+      "href": "/category/organic-wooden-sambrani-box"
     },
     {
       "id": "need_5",

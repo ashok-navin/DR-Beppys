@@ -100,57 +100,6 @@ function QualityNote({ variant, width, height }: { variant: "desktop" | "mobile"
 
 /* ───────────── Image upload + focal point ───────────── */
 
-const VERCEL_SAFE_UPLOAD_BYTES = 3.5 * 1024 * 1024;
-const MAX_HERO_CANVAS_WIDTH = 3840;
-
-/**
- * Vercel serverless functions reject request bodies over ~4.5 MB with 413 before Next.js runs.
- * Compress/resize oversized hero images in the browser so uploads stay well under the limit.
- */
-async function compressHeroImageIfNeeded(file: File): Promise<File> {
-  if (file.size <= VERCEL_SAFE_UPLOAD_BYTES) return file;
-  if (typeof document === "undefined") return file;
-
-  const objectUrl = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = reject;
-      el.src = objectUrl;
-    });
-
-    const scale = img.naturalWidth > MAX_HERO_CANVAS_WIDTH ? MAX_HERO_CANVAS_WIDTH / img.naturalWidth : 1;
-    const width = Math.max(1, Math.round(img.naturalWidth * scale));
-    const height = Math.max(1, Math.round(img.naturalHeight * scale));
-
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return file;
-    ctx.drawImage(img, 0, 0, width, height);
-
-    for (const [mime, quality] of [
-      ["image/webp", 0.9],
-      ["image/webp", 0.78],
-      ["image/jpeg", 0.85],
-    ] as const) {
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, quality));
-      if (blob && (blob.size <= VERCEL_SAFE_UPLOAD_BYTES || quality === 0.85)) {
-        const ext = mime === "image/webp" ? ".webp" : ".jpg";
-        const baseName = file.name.replace(/\.[^.]+$/, "") || "hero-slide";
-        return new File([blob], `${baseName}${ext}`, { type: mime });
-      }
-    }
-    return file;
-  } catch {
-    return file;
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
-}
-
 function ImageField({
   variant,
   url,
@@ -178,22 +127,13 @@ function ImageField({
     setBusy(true);
     setError("");
     try {
-      const readyFile = await compressHeroImageIfNeeded(file);
       const fd = new FormData();
-      fd.append("file", readyFile);
+      fd.append("file", file);
       fd.append("variant", variant);
       const res = await fetch("/api/admin/hero-slides/upload", { method: "POST", body: fd });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) {
-        setError(
-          data.error ||
-            (res.status === 413
-              ? "Image is too large for the server (max 4 MB). Please choose a smaller file."
-              : "Upload failed.")
-        );
-      } else {
-        onUploaded({ url: data.url, width: data.width, height: data.height });
-      }
+      if (!res.ok || !data.success) setError(data.error || "Upload failed.");
+      else onUploaded({ url: data.url, width: data.width, height: data.height });
     } catch {
       setError("Network error. Try again.");
     } finally {

@@ -326,10 +326,17 @@ export const CategoriesClient: React.FC<{
           >
             {everydayNeeds.items.map((need, i) => {
               const Icon = ICON_MAP[need.iconName] || Leaf;
+              const targetSlug = need.href?.startsWith("/category/")
+                ? need.href.replace("/category/", "").split(/[?#]/)[0].toLowerCase().trim()
+                : "";
+              const safeHref =
+                !targetSlug || liveCategories.some((c) => c.slug.toLowerCase() === targetSlug)
+                  ? need.href || "/shop"
+                  : "/shop";
               return (
                 <Link
                   key={need.id || need.title}
-                  href={need.href || "/shop"}
+                  href={safeHref}
                   className="group flex flex-col rounded-2xl overflow-hidden border border-[#e2e8de] hover:border-[#B81D24]/40 shadow-sm hover:shadow-[0_8px_24px_rgba(184,29,36,0.12)] [@media(hover:hover)]:hover:-translate-y-1 bg-white"
                   style={{
                     opacity: lifestyleSection.inView ? 1 : 0,

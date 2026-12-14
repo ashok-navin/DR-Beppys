@@ -1018,7 +1018,7 @@ export const ShopClient: React.FC<{
         {/* ── 2-COLUMN LAYOUT: DESKTOP SIDEBAR + PRODUCTS (Matching User Reference Image) ── */}
         <div className="flex flex-col lg:flex-row items-start gap-7">
           {/* Desktop Left Sidebar Card (Permanent on lg+ screens, matching reference screenshot) */}
-          <div className="hidden lg:block w-64 xl:w-72 shrink-0 sticky top-24">
+          <div className="hidden lg:block w-64 xl:w-72 shrink-0 sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto">
             <div className="bg-white rounded-3xl p-5 shadow-xs border border-stone-200/80">
               <SidebarContent />
             </div>
@@ -1051,7 +1051,10 @@ export const ShopClient: React.FC<{
                 {/* Sort */}
                 <select
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
+                  onChange={(e) => {
+                    setSortBy(e.target.value);
+                    setCurrentPage(1);
+                  }}
                   aria-label="Sort products"
                   className="min-h-[44px] text-xs border border-stone-200 rounded-xl px-3 py-1.5 bg-white text-stone-700 focus:outline-none focus:border-[#B81D24] cursor-pointer"
                 >

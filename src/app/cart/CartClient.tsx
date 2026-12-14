@@ -424,7 +424,7 @@ export function CartClient() {
                       </button>
                     </div>
                   ) : (
-                    <form onSubmit={handleCoupon} className="flex gap-2 w-full">
+                    <form onSubmit={handleCoupon} className="flex flex-col sm:flex-row gap-2 w-full">
                       <div className="relative flex-1">
                         <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
                         <input
@@ -449,7 +449,10 @@ export function CartClient() {
                   )}
 
                   {couponError && (
-                    <p className="text-xs text-red-600 font-medium mt-2 flex items-center gap-1.5">
+                    <p
+                      role="alert"
+                      className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 font-medium mt-2.5 flex items-center gap-1.5"
+                    >
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       {couponError}
                     </p>

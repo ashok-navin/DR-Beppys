@@ -162,8 +162,9 @@ export const StorefrontEngagementWidgets: React.FC = () => {
     : "";
   const callNumber = config?.floatingCallNumber || "";
   const telHref = callNumber ? `tel:${callNumber.replace(/\s+/g, "")}` : "";
-  // Hidden until real contact numbers are configured in Admin (no placeholder numbers)
-  const showFloating = config ? config.showFloatingWidgets : false;
+  // Hidden until real contact numbers are configured in Admin (no placeholder numbers), and hidden on cart/checkout to avoid overlapping action buttons on mobile
+  const hideFloatingOnRoute = pathname?.startsWith("/cart") || pathname?.startsWith("/checkout");
+  const showFloating = !hideFloatingOnRoute && (config ? config.showFloatingWidgets : false);
 
   return (
     <>
