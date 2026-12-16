@@ -37,9 +37,17 @@ export const LifestyleBanner: React.FC<LifestyleBannerProps> = ({ imageSrc }) =>
   const displayImage = imageSrc || "/images/drbeepys/lifestyle-craft.jpg";
 
   return (
-    <section className="py-12 sm:py-16 bg-[#F4F0E7] border-t border-[#E8E1D3] relative overflow-hidden">
+    <section className="py-14 sm:py-20 bg-[#F4F0E7] border-t border-[#E8E1D3] relative overflow-hidden">
+      {/* Center timeline milestone node (desktop lg+) */}
+      <div
+        aria-hidden="true"
+        className="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 w-5 h-5 rounded-full bg-[#B81D24] border-2 border-[#F4F0E7] ring-4 ring-[#B81D24]/20 shadow-sm items-center justify-center"
+      >
+        <span className="w-1.5 h-1.5 rounded-full bg-[#FAF8F4]" />
+      </div>
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
           {/* Left Column */}
           <div className="lg:col-span-6 flex flex-col justify-center">
             <ScrollReveal>
@@ -106,14 +114,16 @@ export const LifestyleBanner: React.FC<LifestyleBannerProps> = ({ imageSrc }) =>
 
           {/* Right Column */}
           <div className="lg:col-span-6 flex items-center justify-center">
-            <div data-reveal="scale" className="relative w-full max-w-xl aspect-[16/10] rounded-2xl sm:rounded-3xl overflow-hidden shadow-card border border-[#E8E1D3] group">
-              <Image
-                src={displayImage}
-                alt="Dr Beppy's Eco Crafts & Daily Rituals"
-                fill
-                className="object-cover object-center transition-transform duration-slow ease-standard [@media(hover:hover)]:group-hover:scale-105"
-                sizes="(min-width: 640px) 576px, 100vw"
-              />
+            <div data-reveal="scale" className="relative w-full aspect-[4/3] rounded-2xl sm:rounded-3xl p-[2px] bg-gradient-to-br from-[#C59B27]/60 via-[#B81D24]/35 to-[#E8E1D3] shadow-card group">
+              <div className="relative w-full h-full rounded-[14px] sm:rounded-[22px] overflow-hidden bg-white">
+                <Image
+                  src={displayImage}
+                  alt="Dr Beppy's Eco Crafts & Daily Rituals"
+                  fill
+                  className="object-cover object-center transition-transform duration-slow ease-standard [@media(hover:hover)]:group-hover:scale-105"
+                  sizes="(min-width: 1024px) 560px, 100vw"
+                />
+              </div>
             </div>
           </div>
         </div>

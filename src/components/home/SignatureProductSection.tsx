@@ -86,32 +86,39 @@ export const SignatureProductSection: React.FC<SignatureProductSectionProps> = (
   };
 
   return (
-    <section className="w-full bg-[#FAF8F4] py-10 sm:py-14 border-b border-[#E8E1D3]">
+    <section className="relative w-full bg-[#FAF8F4] py-14 sm:py-20 border-b border-[#E8E1D3]">
+      {/* Center timeline milestone node (desktop lg+) */}
+      <div
+        aria-hidden="true"
+        className="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30 w-5 h-5 rounded-full bg-[#B81D24] border-2 border-[#FAF8F4] ring-4 ring-[#B81D24]/20 shadow-sm items-center justify-center"
+      >
+        <span className="w-1.5 h-1.5 rounded-full bg-[#FAF8F4]" />
+      </div>
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative bg-[#F4F0E7] border border-[#E2D5BE] rounded-2xl sm:rounded-3xl p-5 sm:p-8 lg:p-10 shadow-card overflow-hidden">
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
-            {/* Left Copy */}
-            <div className="lg:col-span-4 flex flex-col justify-center text-left">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDF2F2] text-[#B81D24] text-xs font-bold tracking-widest uppercase mb-3 border border-[#B81D24]/20 self-start">
-                <Sparkles className="w-3 h-3 text-[#B81D24]" />
-                <span>{data.badge || "SIGNATURE PRODUCT"}</span>
-              </div>
+        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
+          {/* Left Side: Content & Purchase Options */}
+          <div className="lg:col-span-6 flex flex-col justify-center text-left">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FBF7EA] text-[#9E7B1B] text-xs font-accent uppercase mb-3 border border-[#C59B27]/35 self-start">
+              <Sparkles className="w-3 h-3 text-[#B81D24]" />
+              <span>{data.badge || "SIGNATURE PRODUCT"}</span>
+            </div>
 
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#1E1916] tracking-tight leading-[1.15] mb-3">
-                {data.title}
-              </h2>
+            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#1E1916] tracking-tight leading-[1.15] mb-3">
+              {data.title}
+            </h2>
 
-              <p className="text-[#66584E] text-sm sm:text-base leading-relaxed mb-5">
-                {data.description}
-              </p>
+            <p className="text-[#66584E] text-sm sm:text-base leading-relaxed mb-5">
+              {data.description}
+            </p>
 
-              <div className="flex flex-wrap items-center gap-2">
-                {data.features?.map((feat, idx) => (
+            {data.features && data.features.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 mb-6">
+                {data.features.map((feat, idx) => (
                   <div
                     key={idx}
                     className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#E8E1D3] text-[#1E1916] text-xs font-semibold shadow-2xs"
                   >
-                    {/* One-shot "tick in" of the icon only; the label text is always visible. */}
                     <m.div
                       aria-hidden="true"
                       className="w-5 h-5 rounded-full bg-[#FBF7EA] text-[#9E7B1B] flex items-center justify-center shrink-0"
@@ -126,83 +133,58 @@ export const SignatureProductSection: React.FC<SignatureProductSectionProps> = (
                   </div>
                 ))}
               </div>
-            </div>
+            )}
 
-            {/* Center Image: the crimson & gold border fades in once when the section scrolls into view */}
-            <div className="lg:col-span-4 flex items-center justify-center py-2 px-1">
-              <div className="relative w-full max-w-[380px] aspect-[4/3] rounded-3xl p-[3px] overflow-hidden shadow-card-hover group">
-                <m.div
-                  aria-hidden="true"
-                  className="absolute inset-0 rounded-3xl bg-gradient-to-br from-[#B81D24] via-[#C59B27] to-[#FAF8F4] pointer-events-none"
-                  initial={{ opacity: 0 }}
-                  whileInView={{ opacity: 1 }}
-                  viewport={{ once: true, amount: 0.5 }}
-                  transition={{ duration: DURATION.slow, ease: EASE.entrance }}
-                />
+            {/* Purchase Card */}
+            <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-card border border-[#E8E1D3]">
+              {variants.length > 0 && (
+                <p className="block text-xs font-bold text-[#66584E] uppercase tracking-wider mb-3">
+                  {variants.length > 1 ? "Choose an option" : "Available Option"}
+                </p>
+              )}
 
-                <div className="relative w-full h-full rounded-[21px] bg-[#FAF8F4] border border-[#E8E1D3] overflow-hidden">
-                  <Image
-                    src={data.image}
-                    alt={data.title}
-                    fill
-                    className="object-cover object-center transition-transform duration-slow ease-standard [@media(hover:hover)]:group-hover:scale-105"
-                    sizes="(min-width: 420px) 380px, 100vw"
-                  />
-                </div>
+              <div className="grid grid-cols-1 gap-2 mb-4">
+                {variants.map((v, i) => {
+                  const isSelected = selectedIndex === i;
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setSelectedIndex(i)}
+                      aria-pressed={isSelected}
+                      className={`flex items-center justify-between py-3 px-4 rounded-xl border text-left transition-colors duration-fast cursor-pointer ${
+                        isSelected
+                          ? "border-2 border-[#B81D24] bg-[#FDF2F2]/60 text-[#1E1916] font-semibold shadow-2xs"
+                          : "border-[#E8E1D3] bg-[#FAF8F4] text-[#66584E] hover:border-[#C59B27]"
+                      }`}
+                    >
+                      <span className="text-xs font-bold">{v.size}</span>
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-sans tabular-nums text-lg font-bold text-[#B81D24]">
+                          ₹{v.price}
+                        </span>
+                        {v.mrp && v.mrp > v.price && (
+                          <span className="text-xs text-[#66584E] line-through">₹{v.mrp}</span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
-            </div>
 
-            {/* Right Purchase Card */}
-            <div className="lg:col-span-4">
-              <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-card border border-[#E8E1D3]">
-                {variants.length > 0 && (
-                  <p className="block text-xs font-bold text-[#66584E] uppercase tracking-wider mb-3">
-                    {variants.length > 1 ? "Choose an option" : "Available Option"}
-                  </p>
-                )}
-
-                <div className="grid grid-cols-1 gap-2 mb-4">
-                  {variants.map((v, i) => {
-                    const isSelected = selectedIndex === i;
-                    return (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => setSelectedIndex(i)}
-                        aria-pressed={isSelected}
-                        className={`flex items-center justify-between py-3 px-4 rounded-xl border text-left transition-colors duration-fast cursor-pointer ${
-                          isSelected
-                            ? "border-2 border-[#B81D24] bg-[#FDF2F2] text-[#1E1916] font-semibold"
-                            : "border-[#E8E1D3] bg-[#FAF8F4] text-[#66584E]"
-                        }`}
-                      >
-                        <span className="text-xs font-bold">{v.size}</span>
-                        <div className="flex items-baseline gap-2">
-                          <span className="font-sans tabular-nums text-lg font-bold text-[#B81D24]">
-                            ₹{v.price}
-                          </span>
-                          {v.mrp && v.mrp > v.price && (
-                            <span className="text-xs text-[#66584E] line-through">₹{v.mrp}</span>
-                          )}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {outOfStock && (
-                  <p role="status" className="mb-2 text-sm font-semibold text-[#B81D24]">
-                    Currently out of stock
-                  </p>
-                )}
-                {!canPurchase ? (
-                  <Link
-                    href={shopHref}
-                    className="mb-4 flex h-12 w-full items-center justify-center rounded-xl bg-[#1E1916] px-4 text-sm font-semibold text-white transition-colors duration-fast hover:bg-black"
-                  >
-                    View in shop
-                  </Link>
-                ) : (
+              {outOfStock && (
+                <p role="status" className="mb-2 text-sm font-semibold text-[#B81D24]">
+                  Currently out of stock
+                </p>
+              )}
+              {!canPurchase ? (
+                <Link
+                  href={shopHref}
+                  className="mb-4 flex h-12 w-full items-center justify-center rounded-xl bg-[#1E1916] px-4 text-sm font-semibold text-white transition-colors duration-fast hover:bg-black"
+                >
+                  View in shop
+                </Link>
+              ) : (
                 <div className="flex items-center gap-3 mb-4">
                   <div className="flex items-center justify-between border border-[#E8E1D3] rounded-xl bg-[#FAF8F4] px-0.5 h-12 w-[128px] shrink-0">
                     <button
@@ -235,18 +217,41 @@ export const SignatureProductSection: React.FC<SignatureProductSectionProps> = (
                     <span>{isAdding ? "Adding..." : "Add to Cart"}</span>
                   </button>
                 </div>
-                )}
+              )}
 
-                <div className="flex items-center justify-between pt-3.5 border-t border-[#F4F0E7] text-xs text-[#66584E]">
-                  <div className="flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#2E6B34]" />
-                    <span>{data.trustBadges?.securePackagingText || "Careful Packaging"}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Truck className="w-3.5 h-3.5 text-[#9E7B1B]" />
-                    <span>{data.trustBadges?.freshDeliveryText || "Pan-India Dispatch"}</span>
-                  </div>
+              <div className="flex items-center justify-between pt-3.5 border-t border-[#F4F0E7] text-xs text-[#66584E]">
+                <div className="flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#2E6B34]" />
+                  <span>{data.trustBadges?.securePackagingText || "Careful Packaging"}</span>
                 </div>
+                <div className="flex items-center gap-1.5">
+                  <Truck className="w-3.5 h-3.5 text-[#9E7B1B]" />
+                  <span>{data.trustBadges?.freshDeliveryText || "Pan-India Dispatch"}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Side: Product Image */}
+          <div className="lg:col-span-6 flex items-center justify-center">
+            <div className="relative w-full aspect-[4/3] rounded-2xl sm:rounded-3xl p-[3px] overflow-hidden shadow-card-hover group">
+              <m.div
+                aria-hidden="true"
+                className="absolute inset-0 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#B81D24] via-[#C59B27] to-[#FAF8F4] pointer-events-none"
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: DURATION.slow, ease: EASE.entrance }}
+              />
+
+              <div className="relative w-full h-full rounded-[13px] sm:rounded-[21px] bg-[#FAF8F4] border border-[#E8E1D3] overflow-hidden">
+                <Image
+                  src={data.image}
+                  alt={data.title}
+                  fill
+                  className="object-cover object-center transition-transform duration-slow ease-standard [@media(hover:hover)]:group-hover:scale-105"
+                  sizes="(min-width: 1024px) 560px, 100vw"
+                />
               </div>
             </div>
           </div>

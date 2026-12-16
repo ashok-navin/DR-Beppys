@@ -14,6 +14,7 @@ import { LifestyleBanner } from "@/components/home/LifestyleBanner";
 import { Footer } from "@/components/home/Footer";
 import { CommunityBanner } from "@/components/home/CommunityBanner";
 import { SignatureProductSection } from "@/components/home/SignatureProductSection";
+import { EditorialStoryFlow } from "@/components/home/EditorialStoryFlow";
 import { ReviewsSection } from "@/components/home/ReviewsSection";
 
 export const dynamic = "force-dynamic";
@@ -54,9 +55,11 @@ export default async function HomePage() {
       <IntroOfferStrip />
       <FeaturedProducts />
       <ShopByCategory initialCategories={publishedCategories} productCounts={productCounts} />
-      <SignatureProductSection initialData={spotlightData} />
-      <BrandPromise imageSrc={siteImages.home_brand_promise} />
-      <LifestyleBanner imageSrc={siteImages.home_lifestyle_family} />
+      <EditorialStoryFlow>
+        <SignatureProductSection initialData={spotlightData} />
+        <BrandPromise imageSrc={siteImages.home_brand_promise} />
+        <LifestyleBanner imageSrc={siteImages.home_lifestyle_family} />
+      </EditorialStoryFlow>
       <ReviewsSection initialReviews={initialReviews} />
       <CommunityBanner bgImage={siteImages.home_community_bg} />
       </main>

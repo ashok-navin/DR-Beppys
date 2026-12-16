@@ -430,8 +430,13 @@ h1, h2, h3, h4, h5, h6, p, span, a, label, li {
   .marquee-track {
     animation: marquee var(--marquee-duration, 38s) linear infinite;
   }
+  .marquee-track-reverse {
+    animation: marqueeReverse var(--marquee-duration, 42s) linear infinite;
+  }
   .marquee:hover .marquee-track,
-  .marquee:focus-within .marquee-track {
+  .marquee:focus-within .marquee-track,
+  .marquee:hover .marquee-track-reverse,
+  .marquee:focus-within .marquee-track-reverse {
     animation-play-state: paused;
   }
 
@@ -478,6 +483,10 @@ h1, h2, h3, h4, h5, h6, p, span, a, label, li {
 @keyframes marquee {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes marqueeReverse {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 @keyframes pageFade {
   from { opacity: 0; }

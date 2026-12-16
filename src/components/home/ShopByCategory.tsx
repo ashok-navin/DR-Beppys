@@ -33,6 +33,47 @@ export const ShopByCategory: React.FC<{ initialCategories?: Category[]; productC
 
   if (shownCategories.length === 0) return null;
 
+  const row1 = shownCategories.filter((_, i) => i % 2 === 0);
+  const row2 = shownCategories.length > 1 ? shownCategories.filter((_, i) => i % 2 === 1) : shownCategories;
+
+  const renderCategoryCard = (category: Category, keyPrefix: string) => (
+    <Link
+      key={`${keyPrefix}-${category.id}`}
+      href={`/category/${category.slug}`}
+      className="group relative flex flex-col w-[220px] sm:w-[250px] lg:w-[270px] shrink-0 bg-white rounded-2xl p-3 sm:p-4 border border-[#E8E1D3] hover:border-[#C59B27] shadow-subtle hover:shadow-card-hover transition-[transform,border-color,box-shadow] duration-fast ease-standard [@media(hover:hover)]:hover:-translate-y-1 active:scale-[0.97] overflow-hidden"
+    >
+      <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#F4F0E7] border border-[#E8E1D3]/70">
+        <CategoryVisual
+          src={category.image || "/images/drbeepys/cat-daily-essentials.jpg"}
+          alt={category.name}
+          slug={category.slug}
+          sizes="(min-width: 1024px) 270px, (min-width: 640px) 250px, 220px"
+        />
+        {category.parentId && (
+          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#1E1916]/85 text-[#E8D399] text-xs font-accent uppercase">
+            Collection
+          </span>
+        )}
+      </div>
+
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="font-serif text-sm sm:text-base font-bold text-[#1E1916] group-hover:text-[#B81D24] transition-colors truncate">
+            {category.name}
+          </p>
+          <p className="text-xs text-[#66584E] mt-0.5">
+            {(productCounts?.[category.slug] ?? category.itemCount) > 0
+              ? `${productCounts?.[category.slug] ?? category.itemCount} products`
+              : "Explore collection"}
+          </p>
+        </div>
+        <div className="w-9 h-9 rounded-xl bg-[#FBF7EA] border border-[#C59B27]/25 text-[#7A5F14] group-hover:bg-[#1E1916] group-hover:border-[#1E1916] group-hover:text-[#E8D399] flex items-center justify-center transition-colors duration-300 shrink-0">
+          <CategoryIcon slug={category.slug} name={category.name} className="w-5 h-5" />
+        </div>
+      </div>
+    </Link>
+  );
+
   return (
     <section
       id="categories"
@@ -63,42 +104,35 @@ export const ShopByCategory: React.FC<{ initialCategories?: Category[]; productC
           </Link>
         </div>
 
-        <div data-reveal-stagger className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-          {shownCategories.map((category) => (
-            <Link
-              key={category.id}
-              href={`/category/${category.slug}`}
-              className="group relative flex flex-col bg-white rounded-2xl p-3 sm:p-4 border border-[#E8E1D3] hover:border-[#C59B27] shadow-subtle hover:shadow-card-hover transition-[transform,border-color,box-shadow] duration-fast ease-standard [@media(hover:hover)]:hover:-translate-y-1 active:scale-[0.97] overflow-hidden"
-            >
-              <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#F4F0E7] border border-[#E8E1D3]/70">
-                <CategoryVisual
-                  src={category.image || "/images/drbeepys/cat-daily-essentials.jpg"}
-                  alt={category.name}
-                  slug={category.slug}
-                  sizes="(min-width: 1280px) 290px, (min-width: 1024px) 23vw, (min-width: 640px) 31vw, 46vw"
-                />
-                {category.parentId && (
-                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#1E1916]/85 text-[#E8D399] text-xs font-accent uppercase">
-                    Collection
-                  </span>
-                )}
+        {/* 2-Row Opposite-Direction Category Marquee (Row 1: Right -> Left, Row 2: Left -> Right) */}
+        <div className="space-y-4 sm:space-y-5">
+          <div
+            className="marquee overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)]"
+            style={{ "--marquee-duration": "42s" } as React.CSSProperties}
+          >
+            <div className="marquee-track flex w-max gap-4 sm:gap-5 py-1">
+              <div className="flex gap-4 sm:gap-5 shrink-0">
+                {row1.map((category) => renderCategoryCard(category, "r1-a"))}
               </div>
+              <div className="marquee-dup flex gap-4 sm:gap-5 shrink-0" aria-hidden="true">
+                {row1.map((category) => renderCategoryCard(category, "r1-b"))}
+              </div>
+            </div>
+          </div>
 
-              <div className="mt-3 flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="font-serif text-sm sm:text-base font-bold text-[#1E1916] group-hover:text-[#B81D24] transition-colors truncate">
-                    {category.name}
-                  </p>
-                  <p className="text-xs text-[#66584E] mt-0.5">
-                    {(productCounts?.[category.slug] ?? category.itemCount) > 0 ? `${productCounts?.[category.slug] ?? category.itemCount} products` : "Explore collection"}
-                  </p>
-                </div>
-                <div className="w-9 h-9 rounded-xl bg-[#FBF7EA] border border-[#C59B27]/25 text-[#7A5F14] group-hover:bg-[#1E1916] group-hover:border-[#1E1916] group-hover:text-[#E8D399] flex items-center justify-center transition-colors duration-300 shrink-0">
-                  <CategoryIcon slug={category.slug} name={category.name} className="w-5 h-5" />
-                </div>
+          <div
+            className="marquee overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)]"
+            style={{ "--marquee-duration": "46s" } as React.CSSProperties}
+          >
+            <div className="marquee-track-reverse flex w-max gap-4 sm:gap-5 py-1">
+              <div className="flex gap-4 sm:gap-5 shrink-0">
+                {row2.map((category) => renderCategoryCard(category, "r2-a"))}
               </div>
-            </Link>
-          ))}
+              <div className="marquee-dup flex gap-4 sm:gap-5 shrink-0" aria-hidden="true">
+                {row2.map((category) => renderCategoryCard(category, "r2-b"))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
