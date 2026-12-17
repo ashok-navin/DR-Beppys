@@ -105,10 +105,14 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
             (p) =>
               p.name.toLowerCase().includes(q) ||
               (p.displayName && p.displayName.toLowerCase().includes(q)) ||
+              (p.slug && p.slug.toLowerCase().includes(q)) ||
               p.category.toLowerCase().includes(q) ||
+              (p.categorySlug && p.categorySlug.toLowerCase().includes(q)) ||
+              (Array.isArray(p.collectionTags) &&
+                p.collectionTags.some((t) => t.toLowerCase().includes(q))) ||
               (p.description && p.description.toLowerCase().includes(q))
           )
-        : products.slice(0, 4),
+        : [],
     [products, q]
   );
 
@@ -134,7 +138,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-50 overflow-y-auto">
       {/* Backdrop */}
       <m.div
-        className="fixed inset-0 bg-forest-950/50 backdrop-blur-sm"
+        className="fixed inset-0 z-0 bg-black/50 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
         initial={{ opacity: 0 }}
@@ -142,7 +146,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
         exit={{ opacity: 0, transition: { duration: DURATION.fast, ease: EASE.exit } }}
       />
 
-      <div className="min-h-full px-3 sm:px-4 flex items-start justify-center pt-8 sm:pt-24 pb-12 pointer-events-none">
+      <div className="relative z-10 min-h-full px-3 sm:px-4 flex items-start justify-center pt-8 sm:pt-24 pb-12 pointer-events-none">
         <m.div
           ref={panelRef}
           role="dialog"
@@ -198,7 +202,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
             </p>
             <div className="flex items-center justify-between mb-4">
               <span className="text-xs font-semibold uppercase tracking-wider text-stone-400">
-                {q && load === "ready" ? `Search Results (${filteredProducts.length})` : "Daily Eco Essentials"}
+                {q && load === "ready" ? `Search Results (${filteredProducts.length})` : "Popular Searches"}
               </span>
               <span className="text-xs text-brand-primary font-medium">Dr Beppy&apos;s Catalogue</span>
             </div>
@@ -231,6 +235,38 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
                     <Skeleton className="w-11 h-11 shrink-0" />
                   </div>
                 ))}
+              </div>
+            ) : !q ? (
+              <div className="py-6 text-center space-y-4 animate-enter">
+                <p className="text-sm text-stone-500">
+                  Type a product name, material, or category to search our catalogue.
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {["Neem", "Bamboo", "Thailam", "Oudh", "Sambrani"].map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => setQuery(term)}
+                      className="min-h-[40px] px-4 rounded-full border border-stone-200 bg-white text-xs font-semibold text-stone-700 hover:border-[#B81D24] hover:text-[#B81D24] transition-colors cursor-pointer"
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </div>
+                {categoryChips.length > 0 && (
+                  <div className="pt-2 flex flex-wrap justify-center gap-2">
+                    {categoryChips.map((c) => (
+                      <Link
+                        key={c.slug}
+                        href={`/category/${c.slug}`}
+                        onClick={onClose}
+                        className="min-h-[40px] inline-flex items-center px-4 rounded-full bg-[#FAF8F4] border border-[#E8E1D3] text-xs font-semibold text-[#1E1916] hover:border-[#B81D24] hover:text-[#B81D24] transition-colors"
+                      >
+                        {c.name}
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
             ) : filteredProducts.length === 0 ? (
               <div className="py-8 flex flex-col items-center text-center animate-enter">
@@ -276,7 +312,7 @@ function SearchDialog({ onClose }: { onClose: () => void }) {
                     >
                       <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-cream-100 shrink-0 border border-stone-100">
                         <Image
-                          src={product.image}
+                          src={product.image || "/images/drbeepys/product-placeholder.jpg"}
                           alt=""
                           fill
                           className="object-cover transition-transform duration-base ease-standard [@media(hover:hover)]:group-hover:scale-[1.04]"

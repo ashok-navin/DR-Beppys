@@ -120,6 +120,20 @@ export const NotificationsWorkspace: React.FC<{ activeTab: NotificationTab }> = 
   const handleSaveSettings = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!settings) return;
+    const waRaw = (settings.whatsapp.floatingWhatsappNumber || "").trim();
+    const callRaw = (settings.whatsapp.floatingCallNumber || "").trim();
+    for (const [label, raw] of [
+      ["WhatsApp Support Number", waRaw],
+      ["Direct Call Phone Number", callRaw],
+    ] as const) {
+      if (raw) {
+        const digits = raw.replace(/\D/g, "");
+        if (/[a-zA-Z]/.test(raw) || digits.length < 10 || digits.length > 15) {
+          notify("error", `${label} must be 10–15 digits (no letters).`);
+          return;
+        }
+      }
+    }
     setSaving(true);
     try {
       const res = await fetch("/api/admin/notifications", {
@@ -427,14 +441,20 @@ export const NotificationsWorkspace: React.FC<{ activeTab: NotificationTab }> = 
                         WhatsApp Support Number (with country code)
                       </label>
                       <input
+                        type="tel"
+                        inputMode="tel"
+                        maxLength={15}
                         value={settings.whatsapp.floatingWhatsappNumber}
                         onChange={(e) =>
                           setSettings({
                             ...settings,
-                            whatsapp: { ...settings.whatsapp, floatingWhatsappNumber: e.target.value },
+                            whatsapp: {
+                              ...settings.whatsapp,
+                              floatingWhatsappNumber: e.target.value.replace(/[^\d+]/g, "").slice(0, 15),
+                            },
                           })
                         }
-                        placeholder="Country code + number, digits only"
+                        placeholder="10–15 digits with country code"
                         className={inputCls}
                       />
                     </div>
@@ -443,14 +463,20 @@ export const NotificationsWorkspace: React.FC<{ activeTab: NotificationTab }> = 
                         Direct Call Phone Number
                       </label>
                       <input
+                        type="tel"
+                        inputMode="tel"
+                        maxLength={15}
                         value={settings.whatsapp.floatingCallNumber}
                         onChange={(e) =>
                           setSettings({
                             ...settings,
-                            whatsapp: { ...settings.whatsapp, floatingCallNumber: e.target.value },
+                            whatsapp: {
+                              ...settings.whatsapp,
+                              floatingCallNumber: e.target.value.replace(/[^\d+]/g, "").slice(0, 15),
+                            },
                           })
                         }
-                        placeholder="Phone number shown to customers"
+                        placeholder="10–15 digit phone number"
                         className={inputCls}
                       />
                     </div>

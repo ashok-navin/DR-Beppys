@@ -207,6 +207,14 @@ export default function AdminSettingsPage() {
   };
 
   const handleSave = async () => {
+    const rawPhone = storePhone.trim();
+    if (rawPhone) {
+      const digits = rawPhone.replace(/\D/g, "");
+      if (/[a-zA-Z]/.test(rawPhone) || digits.length < 10 || digits.length > 15) {
+        setSaveError("Store phone number must be 10–15 digits.");
+        return;
+      }
+    }
     const shippingFields = [
       tier1MaxAmount,
       tier1DeliveryFee,

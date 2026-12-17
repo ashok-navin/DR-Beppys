@@ -44,6 +44,24 @@ export async function PUT(req: NextRequest) {
       const config = await updateEngineConfig(body.engineConfig, session.email || session.sub);
       return NextResponse.json({ success: true, engine: { ...(await getEngineOverview()), config } });
     }
+    const wa = body?.whatsapp;
+    if (wa && typeof wa === "object") {
+      for (const [label, val] of [
+        ["WhatsApp Support Number", wa.floatingWhatsappNumber],
+        ["Direct Call Phone Number", wa.floatingCallNumber],
+      ] as const) {
+        if (typeof val === "string" && val.trim()) {
+          const raw = val.trim();
+          const digits = raw.replace(/\D/g, "");
+          if (/[a-zA-Z]/.test(raw) || digits.length < 10 || digits.length > 15) {
+            return NextResponse.json(
+              { success: false, error: `${label} must be 10–15 digits.` },
+              { status: 400 }
+            );
+          }
+        }
+      }
+    }
     const updated = await updateNotificationSettingsInDb(body);
     return NextResponse.json({
       success: true,

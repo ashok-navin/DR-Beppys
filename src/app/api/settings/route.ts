@@ -53,6 +53,16 @@ export async function POST(request: NextRequest) {
         }
       }
     }
+    const rawStorePhone = typeof body.storePhone === "string" ? body.storePhone.trim() : "";
+    if (rawStorePhone) {
+      const digits = rawStorePhone.replace(/\D/g, "");
+      if (/[a-zA-Z]/.test(rawStorePhone) || digits.length < 10 || digits.length > 15) {
+        return NextResponse.json(
+          { success: false, error: "Store phone number must be 10–15 digits." },
+          { status: 400 }
+        );
+      }
+    }
     const candidate: Record<string, any> = {
       storeName: body.storeName,
       storeEmail: body.storeEmail,
