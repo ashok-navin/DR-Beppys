@@ -440,6 +440,23 @@ h1, h2, h3, h4, h5, h6, p, span, a, label, li {
     animation-play-state: paused;
   }
 
+  /* Rotating crimson-and-gold border around editorial showcase images */
+  .border-spin {
+    animation: borderSpin 5.5s linear infinite;
+  }
+  .border-spin::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    transform: translate(-50%, -10%);
+    border-radius: 9999px;
+    background: radial-gradient(circle, #ffffff 0%, #ffe699 38%, rgba(184, 29, 36, 0.75) 70%, transparent 100%);
+    filter: blur(1px);
+  }
+
   /* Page change: a short cross-fade (opacity only, so fixed elements are never displaced) */
   .page-enter {
     animation: pageFade 0.45s ease both;
@@ -487,6 +504,10 @@ h1, h2, h3, h4, h5, h6, p, span, a, label, li {
 @keyframes marqueeReverse {
   from { transform: translate3d(-50%, 0, 0); }
   to { transform: translate3d(0, 0, 0); }
+}
+@keyframes borderSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
 }
 @keyframes pageFade {
   from { opacity: 0; }

@@ -7,11 +7,12 @@ import {
   Plus, Search, Trash2, Eye, Edit2, Loader2, RefreshCw, X,
   ExternalLink, CheckCircle, Globe, EyeOff, Lock, Star,
   ShoppingBag, Check, ChevronLeft, ChevronRight,
-  Copy, Archive, ArchiveRestore, Boxes
+  Copy, Archive, ArchiveRestore, Boxes, Download, Upload
 } from "lucide-react";
 import { Product, ProductVariant } from "@/types";
 import { ConfirmDialog } from "./_components/ConfirmDialog";
 import { AdminToast, useAdminToast } from "./_components/AdminToast";
+import { ExcelImportModal } from "@/components/admin/ui/ExcelImportModal";
 
 const STATUS_COLORS: Record<string, string> = {
   Published: "bg-brand-primaryLight text-brand-primaryDark border border-brand-cream200",
@@ -35,7 +36,94 @@ export default function AdminProductsPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [togglingFeaturedId, setTogglingFeaturedId] = useState<string | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const { toast, show: notify, dismiss: dismissToast } = useAdminToast();
+
+  const downloadFromEndpoint = async (url: string, fallbackName: string) => {
+    const res = await fetch(url);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || "Download failed.");
+    }
+    const blob = await res.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = objectUrl;
+    a.download = fallbackName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(objectUrl);
+  };
+
+  const handleExportExcel = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      await downloadFromEndpoint(
+        "/api/admin/products/export",
+        `dr-beppys-products-${new Date().toISOString().slice(0, 10)}.xlsx`
+      );
+      notify(`Exported ${products.length} products with embedded images to Excel.`);
+    } catch (err: any) {
+      notify(err?.message || "Failed to export products.", "error");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleDownloadProductTemplate = async () => {
+    try {
+      await downloadFromEndpoint(
+        "/api/admin/products/export?template=1",
+        "dr-beppys-products-template.xlsx"
+      );
+    } catch (err: any) {
+      notify(err?.message || "Failed to download template.", "error");
+    }
+  };
+
+  const handleImportProducts = async (rows: Record<string, unknown>[]) => {
+    const res = await fetch("/api/admin/products/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rows }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || "Import failed.");
+    }
+    await fetchProducts();
+    notify(`Imported ${data.imported} new, updated ${data.updated} products.`);
+    return {
+      imported: data.imported || 0,
+      updated: data.updated || 0,
+      skipped: data.skipped || 0,
+      errors: Array.isArray(data.errors) ? data.errors : [],
+    };
+  };
+
+  const handleImportProductFile = async (file: File) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch("/api/admin/products/import", {
+      method: "POST",
+      body: fd,
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || "Import failed.");
+    }
+    await fetchProducts();
+    notify(`Imported ${data.imported} new, updated ${data.updated} products.`);
+    return {
+      imported: data.imported || 0,
+      updated: data.updated || 0,
+      skipped: data.skipped || 0,
+      errors: Array.isArray(data.errors) ? data.errors : [],
+    };
+  };
 
   /* ── Featured Products Count ── */
   const featuredCount = products.filter((p) => p.isFeatured).length;
@@ -291,6 +379,16 @@ export default function AdminProductsPage() {
     <AdminShell title="Products">
       <AdminToast toast={toast} onDismiss={dismissToast} />
 
+      <ExcelImportModal
+        open={importOpen}
+        title="Import Products from Excel"
+        description="Upload an .xlsx (with embedded images), .xls, or .csv sheet to add or update products."
+        onClose={() => setImportOpen(false)}
+        onDownloadTemplate={handleDownloadProductTemplate}
+        onImportRows={handleImportProducts}
+        onImportFile={handleImportProductFile}
+      />
+
       <ConfirmDialog
         open={pendingAction?.type === "delete"}
         tone="danger"
@@ -327,7 +425,27 @@ export default function AdminProductsPage() {
             Manage your product inventory, pack size pricing, and live storefront display.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            disabled={exporting}
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 disabled:opacity-60 text-stone-700 text-sm font-semibold transition cursor-pointer"
+          >
+            {exporting ? (
+              <Loader2 className="w-4 h-4 animate-spin text-[#2E6B34]" aria-hidden="true" />
+            ) : (
+              <Download className="w-4 h-4 text-[#2E6B34]" aria-hidden="true" />
+            )}
+            {exporting ? "Exporting..." : "Export Excel"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setImportOpen(true)}
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-sm font-semibold transition cursor-pointer"
+          >
+            <Upload className="w-4 h-4 text-[#9E7B1B]" aria-hidden="true" /> Import Excel
+          </button>
           <Link
             href="/admin/inventory"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-sm font-semibold transition"

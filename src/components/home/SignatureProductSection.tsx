@@ -232,19 +232,19 @@ export const SignatureProductSection: React.FC<SignatureProductSectionProps> = (
             </div>
           </div>
 
-          {/* Right Side: Product Image */}
+          {/* Right Side: Product Image with rotating crimson & gold outer border */}
           <div className="lg:col-span-6 flex items-center justify-center">
-            <div className="relative w-full aspect-[4/3] rounded-2xl sm:rounded-3xl p-[3px] overflow-hidden shadow-card-hover group">
-              <m.div
+            <div className="relative w-full aspect-[4/3] rounded-2xl sm:rounded-3xl p-[4px] overflow-hidden shadow-card-hover group">
+              <div
                 aria-hidden="true"
-                className="absolute inset-0 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#B81D24] via-[#C59B27] to-[#FAF8F4] pointer-events-none"
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={{ once: true, amount: 0.4 }}
-                transition={{ duration: DURATION.slow, ease: EASE.entrance }}
+                className="border-spin pointer-events-none absolute left-1/2 top-1/2 w-[160%] aspect-square -translate-x-1/2 -translate-y-1/2"
+                style={{
+                  background:
+                    "conic-gradient(from 0deg, #B81D24 0deg, #C59B27 95deg, #FAF8F4 200deg, #C59B27 310deg, #B81D24 344deg, #FFE699 354deg, #FFFFFF 358deg, #B81D24 360deg)",
+                }}
               />
 
-              <div className="relative w-full h-full rounded-[13px] sm:rounded-[21px] bg-[#FAF8F4] border border-[#E8E1D3] overflow-hidden">
+              <div className="relative z-10 w-full h-full rounded-[13px] sm:rounded-[21px] bg-[#FAF8F4] overflow-hidden">
                 <Image
                   src={data.image}
                   alt={data.title}

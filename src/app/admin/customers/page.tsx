@@ -20,9 +20,13 @@ import {
   ChevronLeft,
   ChevronRight,
   ShieldCheck,
+  Download,
+  Upload,
 } from "lucide-react";
 import Link from "next/link";
 import { Customer, Order } from "@/types";
+import { ExcelImportModal } from "@/components/admin/ui/ExcelImportModal";
+import { exportToExcel } from "@/lib/excel";
 
 /** Orders placed by this customer: linked account id, or the account's email address. */
 function ordersOf(c: Customer, orders: Order[]): Order[] {
@@ -49,6 +53,7 @@ export default function AdminCustomersPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Customer | null>(null);
   const [deleteError, setDeleteError] = useState("");
+  const [importOpen, setImportOpen] = useState(false);
   const { toast, showToast, dismissToast } = useAdminToast();
   const { can } = useAdminAuth();
   const canManage = can("customers.manage");
@@ -95,6 +100,54 @@ export default function AdminCustomersPage() {
 
   /** Best known order count: real order records when we can read them, else the stored counter. */
   const orderCount = (c: Customer) => Math.max(orders ? ordersOf(c, orders).length : 0, c.orders || 0);
+
+  const handleExportExcel = () => {
+    const rows = customers.map((c) => ({
+      ID: c.id,
+      Name: c.name,
+      Email: c.email,
+      Phone: c.phone || "",
+      Address: c.address || "",
+      Status: c.status || "New",
+      Orders: orderCount(c),
+      "Total Spent (INR)": c.spent || 0,
+      "Joined Date": c.joined || "",
+    }));
+    exportToExcel(`dr-beppys-customers-${new Date().toISOString().slice(0, 10)}.xlsx`, "Customers", rows);
+    showToast(`Exported ${rows.length} customers to Excel.`);
+  };
+
+  const handleDownloadCustomerTemplate = () => {
+    exportToExcel("dr-beppys-customers-template.xlsx", "Customers", [
+      {
+        Name: "Sample Customer",
+        Email: "customer@example.com",
+        Phone: "9876543210",
+        Address: "12 Main Street, Sample City",
+        Status: "Active",
+      },
+    ]);
+  };
+
+  const handleImportCustomers = async (rows: Record<string, unknown>[]) => {
+    const res = await fetch("/api/admin/customers/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rows }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || "Import failed.");
+    }
+    await fetchCustomers();
+    showToast(`Imported ${data.imported} new, updated ${data.updated} customers.`);
+    return {
+      imported: data.imported || 0,
+      updated: data.updated || 0,
+      skipped: data.skipped || 0,
+      errors: Array.isArray(data.errors) ? data.errors : [],
+    };
+  };
   const selectedOrders = useMemo(
     () => (selectedCustomer && orders ? ordersOf(selectedCustomer, orders) : []),
     [selectedCustomer, orders]
@@ -196,6 +249,15 @@ export default function AdminCustomersPage() {
     <AdminShell title="Customers">
       <AdminToast toast={toast} onDismiss={dismissToast} />
 
+      <ExcelImportModal
+        open={importOpen}
+        title="Import Customers from Excel"
+        description="Upload an .xlsx, .xls, or .csv sheet to add or update customers."
+        onClose={() => setImportOpen(false)}
+        onDownloadTemplate={handleDownloadCustomerTemplate}
+        onImportRows={handleImportCustomers}
+      />
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
@@ -204,7 +266,23 @@ export default function AdminCustomersPage() {
             View and manage your registered store customer base.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-sm font-semibold transition cursor-pointer"
+          >
+            <Download className="w-4 h-4 text-[#2E6B34]" aria-hidden="true" /> Export Excel
+          </button>
+          {canManage && (
+            <button
+              type="button"
+              onClick={() => setImportOpen(true)}
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-sm font-semibold transition cursor-pointer"
+            >
+              <Upload className="w-4 h-4 text-[#9E7B1B]" aria-hidden="true" /> Import Excel
+            </button>
+          )}
           <button
             onClick={fetchCustomers}
             title="Refresh Customers"

@@ -40,7 +40,7 @@ export const ShopByCategory: React.FC<{ initialCategories?: Category[]; productC
     <Link
       key={`${keyPrefix}-${category.id}`}
       href={`/category/${category.slug}`}
-      className="group relative flex flex-col w-[220px] sm:w-[250px] lg:w-[270px] shrink-0 bg-white rounded-2xl p-3 sm:p-4 border border-[#E8E1D3] hover:border-[#C59B27] shadow-subtle hover:shadow-card-hover transition-[transform,border-color,box-shadow] duration-fast ease-standard [@media(hover:hover)]:hover:-translate-y-1 active:scale-[0.97] overflow-hidden"
+      className="group relative flex flex-col w-[220px] sm:w-[250px] lg:w-[270px] shrink-0 bg-white rounded-2xl p-3 sm:p-4 border border-[#E8E1D3] hover:border-[#C59B27] shadow-subtle hover:shadow-card-hover transition-[transform,border-color,box-shadow] duration-300 ease-standard hover:-translate-y-1 active:scale-[0.97] overflow-hidden"
     >
       <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#F4F0E7] border border-[#E8E1D3]/70">
         <CategoryVisual
@@ -48,6 +48,11 @@ export const ShopByCategory: React.FC<{ initialCategories?: Category[]; productC
           alt={category.name}
           slug={category.slug}
           sizes="(min-width: 1024px) 270px, (min-width: 640px) 250px, 220px"
+        />
+        {/* White sheen on image only: sweeps left -> right on hover; resets without reversing on leave */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 -translate-x-full group-hover:translate-x-full group-hover:transition-transform group-hover:duration-500 group-hover:ease-out bg-gradient-to-r from-transparent via-white/50 to-transparent"
         />
         {category.parentId && (
           <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#1E1916]/85 text-[#E8D399] text-xs font-accent uppercase">

@@ -114,8 +114,16 @@ export const LifestyleBanner: React.FC<LifestyleBannerProps> = ({ imageSrc }) =>
 
           {/* Right Column */}
           <div className="lg:col-span-6 flex items-center justify-center">
-            <div data-reveal="scale" className="relative w-full aspect-[4/3] rounded-2xl sm:rounded-3xl p-[2px] bg-gradient-to-br from-[#C59B27]/60 via-[#B81D24]/35 to-[#E8E1D3] shadow-card group">
-              <div className="relative w-full h-full rounded-[14px] sm:rounded-[22px] overflow-hidden bg-white">
+            <div data-reveal="scale" className="relative w-full aspect-[4/3] rounded-2xl sm:rounded-3xl p-[4px] overflow-hidden shadow-card group">
+              <div
+                aria-hidden="true"
+                className="border-spin pointer-events-none absolute left-1/2 top-1/2 w-[160%] aspect-square -translate-x-1/2 -translate-y-1/2"
+                style={{
+                  background:
+                    "conic-gradient(from 240deg, #B81D24 0deg, #C59B27 95deg, #FAF8F4 200deg, #C59B27 310deg, #B81D24 344deg, #FFE699 354deg, #FFFFFF 358deg, #B81D24 360deg)",
+                }}
+              />
+              <div className="relative z-10 w-full h-full rounded-[13px] sm:rounded-[21px] overflow-hidden bg-white">
                 <Image
                   src={displayImage}
                   alt="Dr Beppy's Eco Crafts & Daily Rituals"
