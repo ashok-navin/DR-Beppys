@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { uploadImageFile } from "@/lib/client-image-upload";
 import { BlogPost, BlogCategory, Product } from "@/types";
 import {
   Plus,
@@ -119,13 +120,10 @@ export default function AdminBlogPage() {
     if (!file) return;
     setUploading(true);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (data.success && data.url) {
-        setForm((prev) => ({ ...prev, featuredImage: data.url }));
-      }
+      const data = await uploadImageFile(file);
+      setForm((prev) => ({ ...prev, featuredImage: data.url }));
+    } catch (err: any) {
+      alert(err?.message || "Failed to upload image.");
     } finally {
       setUploading(false);
       e.target.value = "";

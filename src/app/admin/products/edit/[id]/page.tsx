@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { uploadImageFile } from "@/lib/client-image-upload";
 import { flattenCategoryTree } from "@/lib/category-tree";
 import { ProductAiStudioPanel } from "@/components/admin/ProductAiStudioPanel";
 import { useParams } from "next/navigation";
@@ -264,29 +265,19 @@ export default function EditProductPage() {
     try {
       for (const file of files) {
         const previewUrl = URL.createObjectURL(file);
-        
-        // Immediately show preview in UI without any delay!
         setImages((prev) => [...prev, { url: previewUrl, preview: previewUrl }]);
 
-        const formData = new FormData();
-        formData.append("file", file);
-
         try {
-          const res = await fetch("/api/upload", {
-            method: "POST",
-            body: formData,
-          });
-
-          const data = await res.json();
-          if (data.success && data.url) {
-            setImages((prev) =>
-              prev.map((img) =>
-                img.preview === previewUrl ? { url: data.url, preview: previewUrl } : img
-              )
-            );
-          }
-        } catch (singleErr) {
+          const data = await uploadImageFile(file);
+          setImages((prev) =>
+            prev.map((img) =>
+              img.preview === previewUrl ? { url: data.url, preview: previewUrl } : img
+            )
+          );
+        } catch (singleErr: any) {
           console.error("Upload error for file:", singleErr);
+          setImages((prev) => prev.filter((img) => img.preview !== previewUrl));
+          setErrorMessage(singleErr?.message || "Image upload failed.");
         }
       }
     } catch (err: any) {

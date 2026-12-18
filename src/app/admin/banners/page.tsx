@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { uploadImageFile } from "@/lib/client-image-upload";
 import {
   Upload, RotateCcw, Check, Save, ExternalLink,
   Layers, Home, BookOpen, ShoppingBag, Grid, Phone, Lock,
@@ -426,21 +427,9 @@ export default function AdminBannersPage() {
 
     try {
       setUploadingKey(key);
-      const formData = new FormData();
-      formData.append("file", file);
-
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await res.json();
-      if (data.success && data.url) {
-        handleImageChange(key, data.url);
-        showNotification("Image uploaded successfully! Remember to click 'Save Changes'", "success");
-      } else {
-        showNotification(data.error || "Failed to upload image", "error");
-      }
+      const data = await uploadImageFile(file);
+      handleImageChange(key, data.url);
+      showNotification("Image uploaded successfully! Remember to click 'Save Changes'", "success");
     } catch (err: any) {
       console.error("Upload error:", err);
       showNotification(err.message || "Failed to upload image", "error");

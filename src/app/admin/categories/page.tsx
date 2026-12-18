@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { uploadImageFile } from "@/lib/client-image-upload";
 import Link from "next/link";
 import {
   Plus,
@@ -139,15 +140,10 @@ export default function AdminCategoriesPage() {
     if (!file) return;
     setUploadingImage(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/upload", { method: "POST", body: formData });
-      const data = await res.json();
-      if (data.success && data.url) {
-        setCategoryForm((prev) => ({ ...prev, [field]: data.url }));
-      } else {
-        showToast("Upload failed: " + (data.error || "Unknown error"), "error");
-      }
+      const data = await uploadImageFile(file);
+      setCategoryForm((prev) => ({ ...prev, [field]: data.url }));
+    } catch (err: any) {
+      showToast("Upload failed: " + (err?.message || "Unknown error"), "error");
     } finally {
       setUploadingImage(false);
       e.target.value = "";

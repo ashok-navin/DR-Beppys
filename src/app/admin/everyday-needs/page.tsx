@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { uploadImageFile } from "@/lib/client-image-upload";
 import {
   Flame,
   Save,
@@ -237,21 +238,12 @@ export default function AdminEverydayNeedsPage() {
 
     setUploadingIndex(index);
     try {
-      const data = new FormData();
-      data.append("file", file);
-
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: data,
-      });
-
-      if (!res.ok) throw new Error("Upload failed");
-      const json = await res.json();
-      if (json.success && json.url) {
+      const json = await uploadImageFile(file);
+      if (json.url) {
         handleItemChange(index, "image", json.url);
       }
-    } catch (err) {
-      alert("Failed to upload image. Please try again.");
+    } catch (err: any) {
+      alert(err?.message || "Failed to upload image. Please try again.");
       console.error(err);
     } finally {
       setUploadingIndex(null);

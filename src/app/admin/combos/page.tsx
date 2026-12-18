@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { uploadImageFile } from "@/lib/client-image-upload";
 import {
   Boxes,
   Plus,
@@ -103,13 +104,7 @@ export default function AdminCombosPage() {
     try {
       const uploadedUrls: string[] = [];
       for (const file of files) {
-        const body = new FormData();
-        body.append("file", file);
-        const res = await fetch("/api/upload", {
-          method: "POST",
-          body,
-        });
-        const data = await res.json();
+        const data = await uploadImageFile(file);
         if (data.url) {
           uploadedUrls.push(data.url);
         }

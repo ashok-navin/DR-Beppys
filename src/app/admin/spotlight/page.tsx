@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { uploadImageFile } from "@/lib/client-image-upload";
 import {
   Sparkles,
   Save,
@@ -136,21 +137,9 @@ export default function AdminSpotlightPage() {
 
     try {
       setUploadingImage(true);
-      const data = new FormData();
-      data.append("file", file);
-
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: data,
-      });
-
-      const json = await res.json();
-      if (json.success && json.url) {
-        setFormData((prev) => ({ ...prev, image: json.url }));
-        notify("Image uploaded. Save to publish it.", "info");
-      } else {
-        notify(json.error || "Failed to upload image.", "error");
-      }
+      const json = await uploadImageFile(file);
+      setFormData((prev) => ({ ...prev, image: json.url }));
+      notify("Image uploaded. Save to publish it.", "info");
     } catch (err: any) {
       notify("Image upload failed: " + (err?.message || "network error"), "error");
     } finally {
